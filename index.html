@@ -140,68 +140,70 @@
   body.mode-fan #fanPanel{display:block;}
   #fanPanel{text-align:center;}
   #fanPanel .openfan{
-    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
-    border:none; font-weight:800; font-size:15px; padding:14px 22px; border-radius:14px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--line);
+    font-weight:700; font-size:14px; padding:14px 22px; border-radius:2px; cursor:pointer; letter-spacing:1px;
   }
+  #fanPanel .openfan:hover{background:rgba(77,208,225,.12); box-shadow:0 0 18px rgba(77,208,225,.4);}
   .fan{
     display:none; position:fixed; inset:0; z-index:30;
-    background:rgba(8,10,20,.88); backdrop-filter:blur(5px);
+    background:rgba(4,8,14,.92); backdrop-filter:blur(4px);
   }
   .fan.open{display:block;}
   .fan .fcenter{
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
     text-align:center; width:150px;
   }
-  .fan .fcenter .fexpr{font-size:20px; font-weight:700; color:var(--neon); word-break:break-all; margin-bottom:10px; min-height:26px;}
+  .fan .fcenter .fexpr{font-size:19px; font-weight:700; color:var(--line2); word-break:break-all; margin-bottom:10px; min-height:26px;}
   .fan .fcenter button{
-    background:#232a45; border:1px solid #2b3357; color:var(--txt);
-    padding:8px 14px; border-radius:10px; cursor:pointer; font-size:13px; margin:2px;
+    background:transparent; border:1px solid rgba(77,208,225,.35); color:var(--txt);
+    padding:8px 14px; border-radius:2px; cursor:pointer; font-size:12px; margin:2px;
   }
   .fan .fkey{
     position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px;
-    border-radius:50%; border:1px solid #2b3357; background:#1c2238; color:var(--txt);
-    font-size:18px; font-weight:700; cursor:pointer; transition:.12s;
+    border-radius:50%; border:1px solid rgba(77,208,225,.4); background:#0d1622; color:var(--txt);
+    font-size:17px; font-weight:700; cursor:pointer; transition:.12s;
+    box-shadow:inset 0 0 0 4px rgba(77,208,225,.07);
   }
-  .fan .fkey.op{color:var(--neon2);}
-  .fan .fkey.eq{background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f; border:none;}
-  .fan .fkey:hover{border-color:var(--neon); box-shadow:0 0 14px rgba(0,229,255,.4);}
+  .fan .fkey.op{color:var(--line2);}
+  .fan .fkey.eq{background:#1a1206; border-color:var(--line2); color:var(--line2);}
+  .fan .fkey:hover{border-color:var(--line); box-shadow:0 0 16px rgba(77,208,225,.5);}
 
   /* Жест */
   body.mode-gesture .keys{display:none;}
   body.mode-gesture #gesturePanel{display:block;}
   #gesturePanel{text-align:center;}
   #gcanvas{
-    background:#0f1424; border:1px dashed #2b3357; border-radius:14px;
+    background:#0a1220; border:1px dashed rgba(77,208,225,.4); border-radius:2px;
     touch-action:none; max-width:100%; cursor:crosshair;
   }
   #gesturePanel .gbtns{margin-top:10px; display:flex; gap:8px; justify-content:center;}
   #gesturePanel .gbtns button{
-    background:#1c2238; border:1px solid #2b3357; color:var(--txt);
-    padding:10px 16px; border-radius:12px; cursor:pointer; font-size:14px;
+    background:transparent; border:1px solid rgba(77,208,225,.35); color:var(--txt);
+    padding:10px 16px; border-radius:2px; cursor:pointer; font-size:13px;
   }
-  #gesturePanel .gbtns button.rec{background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f; border:none; font-weight:700;}
-  #gesturePanel .gnote{color:var(--dim); font-size:11px; margin-top:8px;}
+  #gesturePanel .gbtns button.rec{background:rgba(77,208,225,.15); border-color:var(--line); color:var(--line); font-weight:700;}
+  #gesturePanel .gnote{color:var(--dim); font-size:10px; margin-top:8px; letter-spacing:1px;}
 
   /* Голос */
   body.mode-voice .keys{display:none;}
   body.mode-voice #voicePanel{display:block;}
   #voicePanel{text-align:center;}
   #vbtn{
-    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
-    border:none; font-weight:800; font-size:16px; padding:16px 26px; border-radius:16px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--line);
+    font-weight:700; font-size:15px; padding:16px 26px; border-radius:2px; cursor:pointer; letter-spacing:1px;
   }
   #vbtn.listening{animation:pulse 1s infinite;}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.5);} 50%{box-shadow:0 0 0 14px rgba(0,229,255,0);}}
-  #vtext{color:var(--dim); font-size:14px; margin-top:12px; min-height:20px;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(77,208,225,.5);} 50%{box-shadow:0 0 0 16px rgba(77,208,225,0);}}
+  #vtext{color:var(--dim); font-size:13px; margin-top:12px; min-height:20px;}
 
   /* Слайдер */
   body.mode-slider .keys{max-height:0; overflow:hidden; opacity:0; margin-top:0; transition:.3s;}
   body.mode-slider .keys.up{max-height:420px; opacity:1; margin-top:14px;}
   #sliderTab{
     display:none; position:fixed; bottom:0; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
-    border:none; font-weight:800; font-size:13px; padding:10px 26px 14px;
-    border-radius:14px 14px 0 0; cursor:pointer; z-index:6;
+    background:#0d1622; border:1px solid var(--line); border-bottom:none; color:var(--line);
+    font-weight:700; font-size:12px; padding:10px 26px 14px;
+    border-radius:2px 2px 0 0; cursor:pointer; z-index:6; letter-spacing:1px;
   }
   body.mode-slider #sliderTab{display:block;}
 </style>
