@@ -557,6 +557,22 @@ document.addEventListener('touchend',e=>{
   sy=null;
 },{passive:true});
 
+// ── Изолинии: волна от нажатия ──
+document.addEventListener('pointerdown', e=>{
+  const b = e.target.closest && e.target.closest('button');
+  if(!b) return;
+  const r = b.getBoundingClientRect();
+  if(getComputedStyle(b).position==='static') b.style.position='relative';
+  const s = document.createElement('span');
+  s.className = 'ripple';
+  const size = Math.max(r.width, r.height)*2.2;
+  s.style.width = s.style.height = size+'px';
+  s.style.left = (e.clientX - r.left)+'px';
+  s.style.top = (e.clientY - r.top)+'px';
+  b.appendChild(s);
+  setTimeout(()=>s.remove(), 620);
+});
+
 // ── Старт ──
 let saved = 'pad';
 try{ saved = localStorage.getItem('calcstream_mode') || 'pad'; }catch(e){}
