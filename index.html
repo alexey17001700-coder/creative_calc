@@ -3,280 +3,370 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ВИТРАЖ — калькулятор</title>
+<title>КУБ — 3D калькулятор</title>
 <style>
   :root{
-    --stone:#0a0918;
-    --lead:#2a2350;
-    --gold:#ffd166;
-    --ruby:#ff4d6d;
-    --sapphire:#5b8cff;
-    --emerald:#2ec4a6;
-    --amber:#ffa94d;
-    --amethyst:#b06cff;
-    --cream:#f6eeda;
+    --body1:#2b303c;
+    --body2:#171a21;
+    --edge:#0c0e13;
+    --cream:#f3efe4;
+    --cream2:#dcd6c6;
+    --amber:#ff9f43;
+    --teal:#12b8a6;
+    --coral:#ff6b6b;
+    --lcd:#c8d6b0;
+    --lcd-ink:#1d2416;
+    --rx:-14deg;
+    --ry:8deg;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
-    font-family:'Georgia','Times New Roman',serif;
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
     background:
-      radial-gradient(circle at 50% -15%, #2b1f52 0%, transparent 55%),
-      radial-gradient(circle at 50% 120%, #16304f 0%, transparent 55%),
-      var(--stone);
-    color:var(--cream);
+      radial-gradient(circle at 50% 0%, #232a38 0%, transparent 60%),
+      radial-gradient(circle at 50% 100%, #1a1f2b 0%, transparent 60%),
+      #0d1016;
+    color:#e8e4d8;
     min-height:100vh;
     display:flex;
-    justify-content:center;
-    padding:14px 12px 40px;
+    flex-direction:column;
+    align-items:center;
+    padding:18px 12px 50px;
     overflow-x:hidden;
   }
-  /* луч солнца, скользящий по витражу */
-  .sunbeam{
-    position:fixed;top:-30%;left:0;width:38%;height:160%;
-    background:linear-gradient(90deg,transparent,rgba(255,220,150,.07),transparent);
-    transform:rotate(9deg);
-    animation:sweep 16s linear infinite;
-    pointer-events:none;z-index:0;
-  }
-  @keyframes sweep{0%{left:-45%;}100%{left:115%;}}
 
-  .frame{
-    position:relative;z-index:1;
-    width:100%;max-width:440px;
-    display:flex;flex-direction:column;gap:14px;
+  /* ---------- СЦЕНА 3D ---------- */
+  .stage{
+    perspective:1400px;
+    perspective-origin:50% 40%;
+    width:100%;
+    max-width:380px;
+    margin-top:6px;
   }
-  .title{
-    text-align:center;
-    letter-spacing:.42em;
-    font-size:.82rem;
-    color:var(--gold);
-    text-shadow:0 0 14px rgba(255,209,102,.55);
-    padding-left:.42em;
-  }
-
-  /* окно-роза: арочная форма собора */
-  .rose{
+  .calc{
+    transform-style:preserve-3d;
+    transform:rotateX(var(--rx)) rotateY(var(--ry));
+    transition:transform .12s ease-out;
+    will-change:transform;
+    background:linear-gradient(160deg,var(--body1),var(--body2));
+    border-radius:26px;
+    padding:18px 16px 20px;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,.07) inset,
+      0 -3px 0 rgba(0,0,0,.5) inset,
+      0 30px 60px rgba(0,0,0,.65),
+      0 8px 0 var(--edge),
+      0 12px 0 #05070a;
     position:relative;
-    border:3px solid var(--lead);
-    border-radius:150px 150px 16px 16px;
-    padding:26px 20px 20px;
-    background:
-      radial-gradient(circle at 50% 0%, rgba(176,108,255,.22), transparent 60%),
-      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01));
-    box-shadow:inset 0 0 40px rgba(0,0,0,.6), 0 0 30px rgba(91,140,255,.12);
+  }
+  /* блик по корпусу */
+  .calc::after{
+    content:"";
+    position:absolute;inset:0;border-radius:26px;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,transparent 38%,transparent 62%,rgba(255,255,255,.05) 100%);
+  }
+
+  /* ---------- ДИСПЛЕЙ (утопленный LCD) ---------- */
+  .display{
+    transform:translateZ(34px);
+    transform-style:preserve-3d;
+    background:linear-gradient(180deg,#b9c9a2,var(--lcd));
+    border-radius:12px;
+    padding:14px 14px 12px;
+    margin-bottom:16px;
+    box-shadow:
+      0 4px 10px rgba(0,0,0,.55) inset,
+      0 -2px 0 rgba(255,255,255,.35) inset,
+      0 2px 0 rgba(255,255,255,.06);
+    min-height:88px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
     overflow:hidden;
-    min-height:132px;
-    display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
   }
-  .rose::before{
-    content:"";position:absolute;inset:0;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 46px, rgba(42,35,80,.55) 46px 48px),
-      repeating-linear-gradient(0deg, transparent 0 46px, rgba(42,35,80,.55) 46px 48px);
-    opacity:.5;pointer-events:none;
+  .disp-expr{
+    font-family:'Courier New',monospace;
+    font-size:1.05rem;
+    color:#3c4a2c;
+    min-height:1.3em;
+    word-break:break-all;
+    line-height:1.25;
   }
-  .expr{
-    position:relative;
-    font-size:1.7rem;text-align:right;
-    min-height:2.1rem;word-break:break-all;
-    color:var(--cream);
-    text-shadow:0 0 12px rgba(246,238,218,.35);
+  .disp-res{
+    font-family:'Courier New',monospace;
+    font-size:2.1rem;
+    font-weight:700;
+    color:var(--lcd-ink);
+    text-align:right;
+    word-break:break-all;
+    line-height:1.1;
+    text-shadow:0 1px 0 rgba(255,255,255,.35);
   }
-  .expr .shuttle{color:var(--gold);animation:blink 1s steps(1) infinite;}
-  @keyframes blink{50%{opacity:0;}}
-  .preview{
-    position:relative;
-    text-align:right;font-size:1rem;min-height:1.2rem;
-    color:var(--emerald);opacity:.85;
+  .caret{
+    display:inline-block;width:9px;height:1.05em;
+    background:#3c4a2c;vertical-align:-2px;
+    animation:blink 1s steps(1) infinite;
   }
+  @keyframes blink{50%{opacity:0}}
 
-  /* клавиатура — панели цветного стекла */
+  /* ---------- КЛАВИАТУРА 3D ---------- */
   .pad{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:9px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:11px;
+    transform-style:preserve-3d;
   }
   .key{
     position:relative;
-    border:2px solid var(--lead);
-    border-radius:9px;
-    padding:15px 0;
-    font-family:inherit;font-size:1.45rem;
-    color:var(--cream);
+    height:58px;
+    border:none;
+    border-radius:13px;
+    font-family:inherit;
+    font-size:1.3rem;
+    font-weight:700;
+    color:#2a2a2a;
     cursor:pointer;
-    background:linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.02));
-    transition:transform .08s ease, box-shadow .25s ease, filter .25s ease;
-    overflow:hidden;
-  }
-  .key::after{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(120deg, rgba(255,255,255,.28), transparent 45%);
-    opacity:.5;pointer-events:none;
+    transform-style:preserve-3d;
+    transform:translateZ(20px);
+    transition:transform .08s ease, box-shadow .08s ease, filter .08s;
+    background:linear-gradient(180deg,var(--cream),var(--cream2));
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 7px 0 #9a9484,
+      0 10px 16px rgba(0,0,0,.5);
+    user-select:none;
   }
   .key:active{
-    transform:translateY(1px) scale(.97);
-    box-shadow:0 0 26px var(--glow), inset 0 0 22px rgba(255,255,255,.3);
-    filter:brightness(1.35);
+    transform:translateZ(6px) translateY(5px);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 2px 0 #9a9484,
+      0 3px 6px rgba(0,0,0,.5);
+    filter:brightness(1.06);
   }
-  .k-num{background:linear-gradient(160deg, rgba(91,140,255,.38), rgba(91,140,255,.07));--glow:rgba(91,140,255,.75);}
-  .k-op{background:linear-gradient(160deg, rgba(255,169,77,.38), rgba(255,169,77,.07));--glow:rgba(255,169,77,.75);}
-  .k-eq{background:linear-gradient(160deg, rgba(255,209,102,.55), rgba(255,209,102,.12));--glow:rgba(255,209,102,.9);color:#2a1f00;font-weight:700;}
-  .k-fn{background:linear-gradient(160deg, rgba(255,77,109,.38), rgba(255,77,109,.07));--glow:rgba(255,77,109,.75);}
-  .k-dot{background:linear-gradient(160deg, rgba(46,196,166,.38), rgba(46,196,166,.07));--glow:rgba(46,196,166,.75);}
-  .span2{grid-column:span 2;}
+  .key.op{color:#7a3d00;background:linear-gradient(180deg,#ffc27a,#ff9f43);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 7px 0 #a35f14,0 10px 16px rgba(0,0,0,.5);}
+  .key.op:active{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 0 #a35f14,0 3px 6px rgba(0,0,0,.5);}
+  .key.del{color:#fff;background:linear-gradient(180deg,#ff8f8f,#ff6b6b);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 7px 0 #a83b3b,0 10px 16px rgba(0,0,0,.5);}
+  .key.del:active{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 2px 0 #a83b3b,0 3px 6px rgba(0,0,0,.5);}
+  .key.eq{
+    grid-column:span 4;height:56px;font-size:1.15rem;letter-spacing:.14em;
+    color:#fff;background:linear-gradient(180deg,#2ad4bf,#12b8a6);
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 7px 0 #0a7a6e,0 10px 16px rgba(0,0,0,.5);
+  }
+  .key.eq:active{box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 2px 0 #0a7a6e,0 3px 6px rgba(0,0,0,.5);}
 
-  /* история — растущее витражное панно */
-  .wall{display:flex;flex-direction:column;gap:8px;}
-  .wall-head{
+  /* ---------- ИСТОРИЯ — 3D-стопка ---------- */
+  .hist-wrap{
+    width:100%;max-width:380px;margin-top:26px;
+    perspective:1000px;
+  }
+  .hist-head{
     display:flex;justify-content:space-between;align-items:center;
-    font-size:.72rem;letter-spacing:.28em;color:var(--gold);opacity:.8;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:#7f8a9c;margin-bottom:10px;padding:0 4px;
   }
-  .burn{
-    font-family:inherit;font-size:.68rem;letter-spacing:.18em;
-    background:none;border:1px solid var(--lead);border-radius:6px;
-    color:var(--ruby);padding:4px 10px;cursor:pointer;
+  .hist-head button{
+    background:none;border:1px solid #3a4356;color:#9aa6b8;
+    padding:5px 11px;border-radius:8px;font-size:.66rem;letter-spacing:.14em;
+    cursor:pointer;font-family:inherit;transition:.15s;
   }
-  .burn:active{background:rgba(255,77,109,.18);}
-  .pane{
-    display:flex;justify-content:space-between;gap:10px;
-    border:2px solid var(--lead);border-radius:7px;
-    padding:10px 14px;font-size:.95rem;
-    background:linear-gradient(160deg, rgba(255,255,255,.08), transparent);
-    animation:lightUp .5s ease;
+  .hist-head button:hover{border-color:var(--coral);color:var(--coral);}
+  .hist{display:flex;flex-direction:column;gap:9px;}
+  .hitem{
+    background:linear-gradient(150deg,#252b38,#1a1f29);
+    border-left:3px solid var(--teal);
+    border-radius:10px;
+    padding:10px 13px;
+    transform:rotateX(6deg);
+    transform-origin:top center;
+    box-shadow:0 8px 18px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05) inset;
+    animation:drop .35s ease-out;
+    cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
   }
-  .pane .e{opacity:.75;word-break:break-all;}
-  .pane .r{color:var(--gold);font-weight:700;white-space:nowrap;}
-  @keyframes lightUp{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
-  .empty{text-align:center;opacity:.35;font-size:.85rem;padding:8px;}
+  .hitem:hover{transform:rotateX(0deg) translateZ(14px);box-shadow:0 14px 26px rgba(0,0,0,.6);}
+  .hitem .he{font-family:'Courier New',monospace;font-size:.82rem;color:#8b97a8;word-break:break-all;}
+  .hitem .hr{font-family:'Courier New',monospace;font-size:1.15rem;font-weight:700;color:#e8e4d8;text-align:right;}
+  @keyframes drop{from{opacity:0;transform:rotateX(28deg) translateY(-14px) scale(.96);}to{opacity:1;transform:rotateX(6deg);}}
+
+  .empty{color:#5c6678;font-size:.8rem;text-align:center;padding:16px 0;font-style:italic;}
+
+  .hint{
+    margin-top:20px;font-size:.68rem;color:#5c6678;text-align:center;
+    letter-spacing:.06em;max-width:380px;line-height:1.6;
+  }
+  @media(max-width:400px){
+    .key{height:52px;font-size:1.15rem;}
+    .disp-res{font-size:1.8rem;}
+  }
 </style>
 </head>
 <body>
-<div class="sunbeam"></div>
 
-<div class="frame">
-  <div class="title">◈ ВИТРАЖ ◈</div>
-
-  <div class="rose">
-    <div class="expr" id="expr">0<span class="shuttle">▌</span></div>
-    <div class="preview" id="preview"></div>
-  </div>
-
-  <div class="pad" id="pad">
-    <button class="key k-fn" data-k="C">C</button>
-    <button class="key k-fn" data-k="back">⌫</button>
-    <button class="key k-op" data-k="%">%</button>
-    <button class="key k-op" data-k="÷">÷</button>
-
-    <button class="key k-num" data-k="7">7</button>
-    <button class="key k-num" data-k="8">8</button>
-    <button class="key k-num" data-k="9">9</button>
-    <button class="key k-op" data-k="×">×</button>
-
-    <button class="key k-num" data-k="4">4</button>
-    <button class="key k-num" data-k="5">5</button>
-    <button class="key k-num" data-k="6">6</button>
-    <button class="key k-op" data-k="−">−</button>
-
-    <button class="key k-num" data-k="1">1</button>
-    <button class="key k-num" data-k="2">2</button>
-    <button class="key k-num" data-k="3">3</button>
-    <button class="key k-op" data-k="+">+</button>
-
-    <button class="key k-num span2" data-k="0">0</button>
-    <button class="key k-dot" data-k=".">.</button>
-    <button class="key k-eq" data-k="=">=</button>
-  </div>
-
-  <div class="wall">
-    <div class="wall-head">
-      <span>ВИТРАЖ ВЫЧИСЛЕНИЙ</span>
-      <button class="burn" id="burn">СЖЕЧЬ</button>
+<div class="stage">
+  <div class="calc" id="calc">
+    <div class="display">
+      <div class="disp-expr" id="expr"><span class="caret"></span></div>
+      <div class="disp-res" id="res">0</div>
     </div>
-    <div id="panes"></div>
+    <div class="pad" id="pad">
+      <button class="key del" data-v="C">C</button>
+      <button class="key del" data-v="BACK">⌫</button>
+      <button class="key op" data-v="%">%</button>
+      <button class="key op" data-v="/">÷</button>
+
+      <button class="key" data-v="7">7</button>
+      <button class="key" data-v="8">8</button>
+      <button class="key" data-v="9">9</button>
+      <button class="key op" data-v="*">×</button>
+
+      <button class="key" data-v="4">4</button>
+      <button class="key" data-v="5">5</button>
+      <button class="key" data-v="6">6</button>
+      <button class="key op" data-v="-">−</button>
+
+      <button class="key" data-v="1">1</button>
+      <button class="key" data-v="2">2</button>
+      <button class="key" data-v="3">3</button>
+      <button class="key op" data-v="+">+</button>
+
+      <button class="key" data-v="(">(</button>
+      <button class="key" data-v=")">)</button>
+      <button class="key" data-v="0">0</button>
+      <button class="key" data-v=".">.</button>
+
+      <button class="key eq" data-v="=">=</button>
+    </div>
   </div>
 </div>
+
+<div class="hist-wrap">
+  <div class="hist-head">
+    <span>История</span>
+    <button id="clear">Очистить</button>
+  </div>
+  <div class="hist" id="hist"></div>
+</div>
+
+<div class="hint">Двигай мышью или пальцем — прибор наклоняется в 3D.<br>Клик по записи истории — вставить результат.</div>
 
 <script>
 (function(){
   "use strict";
+  var exprEl = document.getElementById('expr');
+  var resEl  = document.getElementById('res');
+  var histEl = document.getElementById('hist');
+  var calcEl = document.getElementById('calc');
+  var padEl  = document.getElementById('pad');
+
   var expr = "";
   var history = [];
-  var KEY = "vitrage_history";
 
-  var elExpr = document.getElementById("expr");
-  var elPrev = document.getElementById("preview");
-  var elPanes = document.getElementById("panes");
+  try{
+    var saved = localStorage.getItem('cube_hist');
+    if(saved) history = JSON.parse(saved) || [];
+  }catch(e){ history = []; }
 
-  try{ history = JSON.parse(localStorage.getItem(KEY) || "[]"); }catch(e){ history = []; }
-
-  function calc(s){
-    s = s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".");
-    s = s.replace(/%/g,"/100");
-    if(!/^[0-9+\-*/().\s]+$/.test(s)) return null;
+  /* ---------- безопасный расчёт ---------- */
+  function calc(str){
+    var s = str.replace(/\s+/g,"");
+    if(!s) return null;
+    if(!/^[0-9+\-*/().%]+$/.test(s)) return null;
+    if(/[+\-*/.]$/.test(s)) return null;
+    s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
     try{
-      var r = Function('"use strict";return (' + s + ')')();
-      if(typeof r !== "number" || !isFinite(r)) return null;
-      return Math.round(r * 1e10) / 1e10;
+      var v = Function('"use strict";return ('+s+')')();
+      if(typeof v !== "number" || !isFinite(v)) return null;
+      return Math.round(v*1e10)/1e10;
     }catch(e){ return null; }
   }
 
   function render(){
-    elExpr.innerHTML = (expr || "0") + '<span class="shuttle">▌</span>';
-    var p = expr ? calc(expr) : null;
-    elPrev.textContent = (p !== null && expr) ? ("= " + p) : "";
+    exprEl.innerHTML = (expr ? expr.replace(/</g,"&lt;") : "") + '<span class="caret"></span>';
+    var v = calc(expr);
+    resEl.textContent = (v === null) ? (expr ? "…" : "0") : String(v);
   }
 
-  function renderPanes(){
+  function renderHist(){
     if(!history.length){
-      elPanes.innerHTML = '<div class="empty">Полотно пусто — посчитай что-нибудь</div>';
+      histEl.innerHTML = '<div class="empty">Пока пусто — посчитай что-нибудь</div>';
       return;
     }
-    var hues = ["#5b8cff","#2ec4a6","#ffa94d","#b06cff","#ff4d6d","#ffd166"];
-    elPanes.innerHTML = history.map(function(h,i){
-      var c = hues[i % hues.length];
-      return '<div class="pane" style="border-color:'+c+'33;box-shadow:0 0 14px '+c+'22">' +
-             '<span class="e">'+h.e+'</span><span class="r" style="color:'+c+'">'+h.r+'</span></div>';
-    }).join("");
+    var html = "";
+    for(var i=0;i<history.length;i++){
+      var h = history[i];
+      html += '<div class="hitem" data-v="'+h.r+'"><div class="he">'+h.e.replace(/</g,"&lt;")+' =</div><div class="hr">'+h.r+'</div></div>';
+    }
+    histEl.innerHTML = html;
   }
 
-  function press(k){
-    if(k === "C"){ expr = ""; }
-    else if(k === "back"){ expr = expr.slice(0,-1); }
-    else if(k === "="){
+  function save(){
+    try{ localStorage.setItem('cube_hist', JSON.stringify(history.slice(0,40))); }catch(e){}
+  }
+
+  function press(v){
+    if(v === "C"){ expr = ""; render(); return; }
+    if(v === "BACK"){ expr = expr.slice(0,-1); render(); return; }
+    if(v === "="){
       var r = calc(expr);
-      if(r === null){ elPrev.textContent = "не выходит"; return; }
-      history.unshift({e:expr, r:r});
-      if(history.length > 60) history.pop();
-      try{ localStorage.setItem(KEY, JSON.stringify(history)); }catch(e){}
+      if(r === null){ resEl.textContent = "ошибка"; return; }
+      history.unshift({e:expr, r:String(r)});
+      if(history.length > 40) history.pop();
+      save(); renderHist();
       expr = String(r);
-      renderPanes();
+      render();
+      return;
     }
-    else{ expr += k; }
+    if(expr.length > 60) return;
+    expr += v;
     render();
   }
 
-  document.getElementById("pad").addEventListener("click", function(e){
-    var b = e.target.closest(".key");
-    if(b) press(b.getAttribute("data-k"));
+  padEl.addEventListener('click', function(e){
+    var b = e.target.closest('.key');
+    if(b) press(b.getAttribute('data-v'));
   });
 
-  document.getElementById("burn").addEventListener("click", function(){
-    history = [];
-    try{ localStorage.removeItem(KEY); }catch(e){}
-    renderPanes();
+  histEl.addEventListener('click', function(e){
+    var it = e.target.closest('.hitem');
+    if(it){ expr = it.getAttribute('data-v'); render(); }
   });
 
-  document.addEventListener("keydown", function(e){
+  document.getElementById('clear').addEventListener('click', function(){
+    history = []; save(); renderHist();
+  });
+
+  /* ---------- клавиатура ПК ---------- */
+  document.addEventListener('keydown', function(e){
     var k = e.key;
-    if(/^[0-9.]$/.test(k)) press(k);
-    else if(k === "+" || k === "-" || k === "*" || k === "/" || k === "%") press(k === "*" ? "×" : k === "/" ? "÷" : k);
-    else if(k === "Enter" || k === "=") press("=");
-    else if(k === "Backspace") press("back");
-    else if(k === "Escape") press("C");
-    else if(k === "(" || k === ")") press(k);
+    if(/^[0-9]$/.test(k) || "+-*/().%".indexOf(k) > -1){ press(k); e.preventDefault(); }
+    else if(k === "Enter" || k === "="){ press("="); e.preventDefault(); }
+    else if(k === "Backspace"){ press("BACK"); e.preventDefault(); }
+    else if(k === "Escape"){ press("C"); e.preventDefault(); }
+  });
+
+  /* ---------- 3D-наклон ---------- */
+  function tilt(cx, cy){
+    var r = calcEl.getBoundingClientRect();
+    var px = (cx - r.left) / r.width  - .5;
+    var py = (cy - r.top ) / r.height - .5;
+    var ry = Math.max(-22, Math.min(22,  px * 34));
+    var rx = Math.max(-26, Math.min(8,  -py * 30 - 6));
+    calcEl.style.setProperty('--ry', ry.toFixed(1)+'deg');
+    calcEl.style.setProperty('--rx', rx.toFixed(1)+'deg');
+  }
+  document.addEventListener('mousemove', function(e){ tilt(e.clientX, e.clientY); });
+  document.addEventListener('touchmove', function(e){
+    if(e.touches[0]) tilt(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+  document.addEventListener('mouseleave', function(){
+    calcEl.style.setProperty('--rx','-14deg');
+    calcEl.style.setProperty('--ry','8deg');
   });
 
   render();
-  renderPanes();
+  renderHist();
 })();
 </script>
 </body>
