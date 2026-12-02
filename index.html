@@ -191,6 +191,26 @@ document.getElementById('clear').onclick = ()=>{
   empty.style.display='block';
 };
 
+// ── Системная клавиатура — только по требованию ──
+const kbBtn = document.getElementById('kb');
+let sysKb = false;
+kbBtn.onclick = ()=>{
+  sysKb = !sysKb;
+  if(sysKb){
+    inp.readOnly = false;
+    inp.setAttribute('inputmode','text');
+    kbBtn.style.borderColor = 'var(--ok)';
+    kbBtn.style.color = 'var(--ok)';
+    inp.focus();
+  }else{
+    inp.readOnly = true;
+    inp.setAttribute('inputmode','none');
+    kbBtn.style.borderColor = '';
+    kbBtn.style.color = '';
+    inp.blur();
+  }
+};
+
 inp.focus();
 </script>
 </body>
