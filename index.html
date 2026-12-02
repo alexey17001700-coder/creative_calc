@@ -463,6 +463,21 @@
     calcEl.style.setProperty('--ry','8deg');
   });
 
+  /* ---------- темы корпуса ---------- */
+  var themeBtns = document.querySelectorAll('.sw');
+  function setTheme(t){
+    if(t === 'graphite') document.body.removeAttribute('data-theme');
+    else document.body.setAttribute('data-theme', t);
+    themeBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });
+    try{ localStorage.setItem('cube_theme', t); }catch(e){}
+  }
+  themeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setTheme(b.getAttribute('data-t')); });
+  });
+  var savedTheme = 'graphite';
+  try{ savedTheme = localStorage.getItem('cube_theme') || 'graphite'; }catch(e){}
+  setTheme(savedTheme);
+
   render();
   renderHist();
 })();
