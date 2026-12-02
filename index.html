@@ -6,46 +6,49 @@
 <title>CalcStream — калькулятор-лента</title>
 <style>
   :root{
-    --bg:#0c1714; --bg2:#122019; --card:#182b23; --card2:#20362c;
-    --neon:#5eead4; --neon2:#fda4af; --ok:#a3e635; --txt:#eafff5; --dim:#7fa89a;
+    --ink:#060a11; --ink2:#0b1220; --plate:#0e1726; --plate2:#132033;
+    --line:#4dd0e1; --line2:#ffb347; --ok:#7dd3a0; --txt:#dbe7f0; --dim:#6b8299;
   }
-  *{box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif;}
+  *{box-sizing:border-box; margin:0; padding:0;
+    font-family:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;}
   body{
-    background:
-      radial-gradient(700px 600px at 15% 10%, rgba(94,234,212,.18) 0%, transparent 60%),
-      radial-gradient(700px 600px at 85% 90%, rgba(253,164,175,.16) 0%, transparent 60%),
-      var(--bg);
+    background-color:var(--ink);
+    background-image:
+      repeating-radial-gradient(circle at 18% 12%, transparent 0 34px, rgba(77,208,225,.10) 34px 35px),
+      repeating-radial-gradient(circle at 82% 78%, transparent 0 46px, rgba(255,179,71,.09) 46px 47px),
+      repeating-radial-gradient(circle at 50% 50%, transparent 0 64px, rgba(77,208,225,.05) 64px 65px),
+      linear-gradient(180deg,#060a11,#0a1420 60%,#060a11);
     background-attachment:fixed;
     color:var(--txt); min-height:100vh; display:flex; flex-direction:column;
     align-items:center; padding:24px 16px 60px;
-    animation:bgmove 22s ease-in-out infinite;
+    animation:drift 40s linear infinite;
   }
-  /* живой колышущийся фон */
-  @keyframes bgmove{
-    0%,100%{background-position:0 0, 0 0, 0 0;}
-    50%{background-position:50px 40px, -50px -40px, 0 0;}
+  /* живая топографическая карта — изолинии медленно дрейфуют */
+  @keyframes drift{
+    0%{background-position:0 0,0 0,0 0,0 0;}
+    100%{background-position:120px 90px,-140px -110px,80px -60px,0 0;}
   }
   h1{
-    font-size:26px; letter-spacing:2px; font-weight:800;
-    background:linear-gradient(90deg,var(--neon),var(--neon2));
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    margin-bottom:4px;
+    font-size:24px; letter-spacing:8px; font-weight:700;
+    color:var(--line); text-shadow:0 0 18px rgba(77,208,225,.55);
+    margin-bottom:6px;
   }
-  .sub{color:var(--dim); font-size:13px; margin-bottom:14px; letter-spacing:1px;}
+  h1::before{content:'\25C8 ';}
+  h1::after{content:' \25C8';}
+  .sub{color:var(--dim); font-size:11px; margin-bottom:16px; letter-spacing:2px; text-transform:uppercase;}
 
   /* ── Переключатель режимов ввода ── */
-  .modes{width:100%; max-width:520px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; justify-content:center;}
+  .modes{width:100%; max-width:520px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; justify-content:center;}
   .modes button{
-    background:#152a22; border:1px solid rgba(94,234,212,.22); color:var(--dim);
-    font-size:12px; padding:8px 14px;
-    border-radius:40% 60% 55% 45% / 55% 45% 60% 40%;
-    cursor:pointer; transition:.18s;
+    background:transparent; border:1px solid rgba(77,208,225,.3); color:var(--dim);
+    font-size:11px; padding:8px 12px; letter-spacing:1px;
+    border-radius:2px; cursor:pointer; transition:.18s; position:relative;
   }
-  .modes button:hover{border-color:var(--neon); color:var(--txt); transform:scale(1.05);}
+  .modes button:hover{border-color:var(--line); color:var(--txt);}
   .modes button.active{
-    background:linear-gradient(135deg,var(--neon),var(--neon2));
-    color:#08101f; border:none; font-weight:700;
-    border-radius:55% 45% 40% 60% / 45% 60% 40% 55%;
+    background:rgba(77,208,225,.12); color:var(--line);
+    border-color:var(--line);
+    box-shadow:0 0 14px rgba(77,208,225,.35), inset 0 0 10px rgba(77,208,225,.15);
   }
 
   .stream{width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px; transition:.3s;}
