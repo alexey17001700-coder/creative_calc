@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcStream — калькулятор-лента</title>
+<style>
+  :root{
+    --bg:#0d0f1a; --bg2:#141829; --card:#1b2036; --card2:#232a45;
+    --neon:#00e5ff; --neon2:#b14bff; --ok:#39ff88; --txt:#e8ecff; --dim:#7b86ad;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif;}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1a1f3a 0%, var(--bg) 60%);
+    color:var(--txt); min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; padding:24px 16px 60px;
+  }
+  h1{
+    font-size:26px; letter-spacing:2px; font-weight:800;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:4px;
+  }
+  .sub{color:var(--dim); font-size:13px; margin-bottom:22px; letter-spacing:1px;}
+
+  .stream{width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px;}
+
+  .card{
+    background:linear-gradient(160deg,var(--card),var(--card2));
+    border:1px solid #2b3357; border-radius:16px; padding:14px 16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    animation:drop .35s cubic-bezier(.2,.8,.3,1.2);
+    position:relative;
+  }
+  @keyframes drop{from{opacity:0; transform:translateY(-14px) scale(.97);} to{opacity:1; transform:none;}}
+  .card .expr{color:var(--dim); font-size:14px; margin-bottom:6px; word-break:break-all;}
+  .card .res{
+    font-size:30px; font-weight:800; letter-spacing:1px;
+    color:var(--neon); cursor:pointer; user-select:none;
+    transition:.15s;
+  }
+  .card .res:hover{color:var(--ok); text-shadow:0 0 14px var(--ok);}
+  .card .res:active{transform:scale(.96);}
+  .card .hint{position:absolute; top:12px; right:14px; font-size:10px; color:var(--dim); letter-spacing:1px;}
+  .card.err .res{color:#ff5c7a; font-size:18px; cursor:default;}
+
+  .inputbar{
+    width:100%; max-width:520px; position:sticky; top:12px; z-index:5;
+    background:linear-gradient(160deg,#1a2038,#232a45);
+    border:1px solid var(--neon); border-radius:16px; padding:12px;
+    box-shadow:0 0 24px rgba(0,229,255,.18); margin-bottom:16px;
+    display:flex; gap:10px; align-items:center;
+  }
+  .inputbar input{
+    flex:1; background:transparent; border:none; outline:none;
+    color:var(--txt); font-size:22px; font-weight:600; letter-spacing:1px;
+  }
+  .inputbar input::placeholder{color:#4a5578;}
+  .inputbar button{
+    background:linear-gradient(135deg,var(--neon),var(--neon2));
+    border:none; color:#08101f; font-weight:800; font-size:16px;
+    padding:10px 16px; border-radius:12px; cursor:pointer; transition:.15s;
+  }
+  .inputbar button:hover{filter:brightness(1.15);}
+  .inputbar button:active{transform:scale(.94);}
+
+  .keys{width:100%; max-width:520px; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px;}
+  .keys button{
+    background:#1c2238; border:1px solid #2b3357; color:var(--txt);
+    font-size:18px; font-weight:600; padding:14px 0; border-radius:12px;
+    cursor:pointer; transition:.12s;
+  }
+  .keys button:hover{background:#28304f; border-color:var(--neon);}
+  .keys button:active{transform:scale(.93);}
+  .keys .op{color:var(--neon2);}
+  .keys .eq{background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f; border:none;}
+
+  .toolbar{width:100%; max-width:520px; display:flex; justify-content:space-between; align-items:center; margin-top:18px; color:var(--dim); font-size:12px;}
+  .toolbar button{background:transparent; border:1px solid #2b3357; color:var(--dim); padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12px;}
+  .toolbar button:hover{border-color:#ff5c7a; color:#ff5c7a;}
+  .empty{color:var(--dim); text-align:center; font-size:13px; padding:30px 0;}
+</style>
+</head>
+<body>
+  <h1>CALCSTREAM</h1>
+  <div class="sub">вычисления как лента · клик по результату → в новое выражение</div>
+
+  <div class="inputbar">
+    <input id="inp" type="text" inputmode="text" autocomplete="off" placeholder="2+2*10  или  (3+4)/2">
+    <button id="go">↵</button>
+  </div>
+
+  <div class="stream" id="stream">
+    <div class="empty" id="empty">Лента пуста. Введи первое выражение ↑</div>
+  </div>
+
+  <div class="keys" id="keys"></div>
+
+  <div class="toolbar">
+    <span id="count">карточек: 0</span>
+    <button id="clear">Очистить ленту</button>
+  </div>
+
+<script>
+const stream = document.getElementById('stream');
+const inp = document.getElementById('inp');
+const empty = document.getElementById('empty');
+const countEl = document.getElementById('count');
+let cards = [];
+
+// ── Клавиатура ──
+const KEYS = ['7','8','9','/','C','4','5','6','*','(', '1','2','3','-',')', '0','.','%','+','='];
+const keysBox = document.getElementById('keys');
+KEYS.forEach(k=>{
+  const b = document.createElement('button');
+  b.textContent = k;
+  if(['/','*','-','+','%'].includes(k)) b.className='op';
+  if(k==='=') b.className='eq';
+  b.onclick = ()=>handleKey(k);
+  keysBox.appendChild(b);
+});
+
+function handleKey(k){
+  if(k==='C'){ inp.value=''; inp.focus(); return; }
+  if(k==='='){ submit(); return; }
+  inp.value += k;
+  inp.focus();
+}
+
+// ── Безопасный вычислитель ──
+function calc(expr){
+  let e = expr.replace(/,/g,'.')
+              .replace(/%/g,'/100')
+              .replace(/[^0-9+\-*/(). ]/g,'');
+  if(!e.trim()) throw new Error('пусто');
+  // проверка на допустимые символы
+  if(/[^0-9+\-*/(). ]/.test(e)) throw new Error('недопустимый символ');
+  const val = Function('"use strict";return ('+e+')')();
+  if(typeof val !== 'number' || !isFinite(val)) throw new Error('не число');
+  return val;
+}
+
+// ── Добавить карточку ──
+function addCard(expr, result, isErr){
+  const c = document.createElement('div');
+  c.className = 'card' + (isErr?' err':'');
+  c.innerHTML = `
+    <div class="hint">${isErr?'ОШИБКА':'клик → вставить'}</div>
+    <div class="expr">${escapeHtml(expr)}</div>
+    <div class="res">${isErr?escapeHtml(result):formatNum(result)}</div>`;
+  if(!isErr){
+    c.querySelector('.res').onclick = ()=>{
+      inp.value += result;
+      inp.focus();
+    };
+  }
+  stream.prepend(c);
+  cards.push(c);
+  empty.style.display='none';
+  countEl.textContent = 'карточек: '+cards.length;
+}
+
+function formatNum(n){
+  if(Number.isInteger(n)) return n.toString();
+  return parseFloat(n.toFixed(10)).toString();
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+function submit(){
+  const expr = inp.value.trim();
+  if(!expr) return;
+  try{
+    const r = calc(expr);
+    addCard(expr, r, false);
+  }catch(err){
+    addCard(expr, 'не могу посчитать', true);
+  }
+  inp.value='';
+  inp.focus();
+}
+
+inp.addEventListener('keydown', e=>{
+  if(e.key==='Enter') submit();
+});
+
+document.getElementById('clear').onclick = ()=>{
+  cards.forEach(c=>c.remove());
+  cards=[];
+  countEl.textContent='карточек: 0';
+  empty.style.display='block';
+};
+
+inp.focus();
+</script>
+</body>
+</html>
