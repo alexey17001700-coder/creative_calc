@@ -6,19 +6,108 @@
 <title>КУБ — 3D калькулятор</title>
 <style>
   :root{
+    /* корпус */
     --body1:#2b303c;
     --body2:#171a21;
     --edge:#0c0e13;
+    /* клавиши */
     --cream:#f3efe4;
     --cream2:#dcd6c6;
+    --key-ink:#2a2a2a;
+    --key-edge:#9a9484;
+    /* операторы */
+    --op1:#ffc27a;
+    --op2:#ff9f43;
+    --op-edge:#a35f14;
+    --op-ink:#7a3d00;
+    /* удаление */
+    --del1:#ff8f8f;
+    --del2:#ff6b6b;
+    --del-edge:#a83b3b;
+    /* равно */
+    --eq1:#2ad4bf;
+    --eq2:#12b8a6;
+    --eq-edge:#0a7a6e;
+    /* дисплей */
+    --lcd:#c8d6b0;
+    --lcd-top:#b9c9a2;
+    --lcd-ink:#1d2416;
+    --lcd-expr:#3c4a2c;
+    /* история */
+    --hist1:#252b38;
+    --hist2:#1a1f29;
+    --hist-ink:#e8e4d8;
+    --hist-sub:#8b97a8;
+    /* акценты */
     --amber:#ff9f43;
     --teal:#12b8a6;
     --coral:#ff6b6b;
-    --lcd:#c8d6b0;
-    --lcd-ink:#1d2416;
     --rx:-14deg;
     --ry:8deg;
   }
+
+  /* ---------- ТЕМЫ КОРПУСА ---------- */
+  body[data-theme="steel"]{
+    --body1:#c9d1d9;--body2:#8b98a5;--edge:#5a6672;
+    --cream:#f4f7fa;--cream2:#d3dbe3;--key-ink:#1c2530;--key-edge:#9aa6b2;
+    --op1:#ffb066;--op2:#ff8c42;--op-edge:#b25a12;--op-ink:#5a2c00;
+    --del1:#ff9d9d;--del2:#ef4444;--del-edge:#a82a2a;
+    --eq1:#3ad6c0;--eq2:#0ea5a0;--eq-edge:#0a6f6b;
+    --lcd:#bcd8ec;--lcd-top:#a9cbe4;--lcd-ink:#0f2233;--lcd-expr:#2b4a63;
+    --hist1:#eef2f6;--hist2:#dbe2ea;--hist-ink:#1c2530;--hist-sub:#5a6672;
+    --amber:#ff8c42;--teal:#0ea5a0;--coral:#ef4444;
+  }
+  body[data-theme="wood"]{
+    --body1:#8b5e34;--body2:#5c3a1e;--edge:#3a2410;
+    --cream:#f5e6c8;--cream2:#e0cba0;--key-ink:#3a2a12;--key-edge:#a98a5a;
+    --op1:#f0b45a;--op2:#e8a33d;--op-edge:#9a6a1a;--op-ink:#4a2e00;
+    --del1:#d97a5a;--del2:#c0563a;--del-edge:#7a3018;
+    --eq1:#4fbf9a;--eq2:#3a9d7a;--eq-edge:#1f6a4e;
+    --lcd:#d8e0b0;--lcd-top:#c9d49a;--lcd-ink:#2a2410;--lcd-expr:#4a4420;
+    --hist1:#6b4526;--hist2:#4a2f18;--hist-ink:#f5e6c8;--hist-sub:#c9a97a;
+    --amber:#e8a33d;--teal:#3a9d7a;--coral:#c0563a;
+  }
+  body[data-theme="neon"]{
+    --body1:#1a1030;--body2:#0a0618;--edge:#050310;
+    --cream:#2a1f4a;--cream2:#1e1638;--key-ink:#c8b6ff;--key-edge:#120a28;
+    --op1:#ff5cae;--op2:#ff2e88;--op-edge:#8a0a44;--op-ink:#ffffff;
+    --del1:#ff5c5c;--del2:#e01e5a;--del-edge:#7a0a2a;
+    --eq1:#33f0ff;--eq2:#00e5ff;--eq-edge:#0a7a8a;
+    --lcd:#0d1f2e;--lcd-top:#08141f;--lcd-ink:#00e5ff;--lcd-expr:#3ad0e0;
+    --hist1:#1a1030;--hist2:#0f0820;--hist-ink:#e0d0ff;--hist-sub:#8a7ab0;
+    --amber:#ff2e88;--teal:#00e5ff;--coral:#ff2e88;
+  }
+  body[data-theme="retro"]{
+    --body1:#e8dcc0;--body2:#c9b896;--edge:#8a7a5a;
+    --cream:#fbf3e0;--cream2:#e8dcc0;--key-ink:#4a3a20;--key-edge:#b0a080;
+    --op1:#f0a860;--op2:#e08a3a;--op-edge:#9a5a1a;--op-ink:#5a3000;
+    --del1:#e88a6a;--del2:#d05a3a;--del-edge:#8a3a20;
+    --eq1:#8ac07a;--eq2:#5a9d4a;--eq-edge:#3a6a2a;
+    --lcd:#c8d0a0;--lcd-top:#b8c290;--lcd-ink:#2a3018;--lcd-expr:#4a5028;
+    --hist1:#e8dcc0;--hist2:#d8c8a8;--hist-ink:#3a2a12;--hist-sub:#8a7a5a;
+    --amber:#e08a3a;--teal:#5a9d4a;--coral:#d05a3a;
+  }
+  body[data-theme="midnight"]{
+    --body1:#1e2a44;--body2:#0f1728;--edge:#070c18;
+    --cream:#dfe8f5;--cream2:#b8c8e0;--key-ink:#1a2438;--key-edge:#7a8aa8;
+    --op1:#7fb8ff;--op2:#4a90e2;--op-edge:#2a5a9a;--op-ink:#0a1e3a;
+    --del1:#ff9d9d;--del2:#ef4444;--del-edge:#a82a2a;
+    --eq1:#40d0c0;--eq2:#12b8a6;--eq-edge:#0a7a6e;
+    --lcd:#a8c8e8;--lcd-top:#98bce0;--lcd-ink:#0f1e33;--lcd-expr:#2a4a6a;
+    --hist1:#1e2a44;--hist2:#131c30;--hist-ink:#dfe8f5;--hist-sub:#7a8aa8;
+    --amber:#4a90e2;--teal:#12b8a6;--coral:#ef4444;
+  }
+
+  /* ---------- ПЕРЕКЛЮЧАТЕЛЬ ТЕМ ---------- */
+  .themes{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;justify-content:center;}
+  .sw{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:2px solid rgba(255,255,255,.15);
+    background:linear-gradient(135deg,var(--c1) 55%,var(--c2) 55%);
+    transition:transform .15s,border-color .15s,box-shadow .15s;
+  }
+  .sw:hover{transform:scale(1.12);}
+  .sw.on{border-color:#fff;transform:scale(1.14);box-shadow:0 0 0 3px rgba(255,255,255,.18);}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
