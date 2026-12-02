@@ -21,9 +21,23 @@
     -webkit-background-clip:text; background-clip:text; color:transparent;
     margin-bottom:4px;
   }
-  .sub{color:var(--dim); font-size:13px; margin-bottom:22px; letter-spacing:1px;}
+  .sub{color:var(--dim); font-size:13px; margin-bottom:14px; letter-spacing:1px;}
 
-  .stream{width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px;}
+  /* ── Переключатель режимов ввода ── */
+  .modes{width:100%; max-width:520px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; justify-content:center;}
+  .modes button{
+    background:#161b2e; border:1px solid #2b3357; color:var(--dim);
+    font-size:12px; padding:7px 11px; border-radius:10px; cursor:pointer; transition:.15s;
+  }
+  .modes button:hover{border-color:var(--neon); color:var(--txt);}
+  .modes button.active{
+    background:linear-gradient(135deg,var(--neon),var(--neon2));
+    color:#08101f; border:none; font-weight:700;
+  }
+
+  .stream{width:100%; max-width:520px; display:flex; flex-direction:column; gap:12px; transition:.3s;}
+  /* режим «свёртка» — лента сжимается при вводе */
+  body.mode-collapse .stream.collapsed{max-height:0; overflow:hidden; opacity:0; gap:0;}
 
   .card{
     background:linear-gradient(160deg,var(--card),var(--card2));
@@ -79,11 +93,86 @@
   .toolbar button{background:transparent; border:1px solid #2b3357; color:var(--dim); padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12px;}
   .toolbar button:hover{border-color:#ff5c7a; color:#ff5c7a;}
   .empty{color:var(--dim); text-align:center; font-size:13px; padding:30px 0;}
+
+  /* ── Панели режимов (по умолчанию скрыты) ── */
+  .panel{width:100%; max-width:520px; display:none; margin-top:14px;}
+
+  /* Веер */
+  body.mode-fan .keys{display:none;}
+  body.mode-fan #fanPanel{display:block;}
+  #fanPanel{text-align:center;}
+  #fanPanel .openfan{
+    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
+    border:none; font-weight:800; font-size:15px; padding:14px 22px; border-radius:14px; cursor:pointer;
+  }
+  .fan{
+    display:none; position:fixed; inset:0; z-index:30;
+    background:rgba(8,10,20,.88); backdrop-filter:blur(5px);
+  }
+  .fan.open{display:block;}
+  .fan .fcenter{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    text-align:center; width:150px;
+  }
+  .fan .fcenter .fexpr{font-size:20px; font-weight:700; color:var(--neon); word-break:break-all; margin-bottom:10px; min-height:26px;}
+  .fan .fcenter button{
+    background:#232a45; border:1px solid #2b3357; color:var(--txt);
+    padding:8px 14px; border-radius:10px; cursor:pointer; font-size:13px; margin:2px;
+  }
+  .fan .fkey{
+    position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px;
+    border-radius:50%; border:1px solid #2b3357; background:#1c2238; color:var(--txt);
+    font-size:18px; font-weight:700; cursor:pointer; transition:.12s;
+  }
+  .fan .fkey.op{color:var(--neon2);}
+  .fan .fkey.eq{background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f; border:none;}
+  .fan .fkey:hover{border-color:var(--neon); box-shadow:0 0 14px rgba(0,229,255,.4);}
+
+  /* Жест */
+  body.mode-gesture .keys{display:none;}
+  body.mode-gesture #gesturePanel{display:block;}
+  #gesturePanel{text-align:center;}
+  #gcanvas{
+    background:#0f1424; border:1px dashed #2b3357; border-radius:14px;
+    touch-action:none; max-width:100%; cursor:crosshair;
+  }
+  #gesturePanel .gbtns{margin-top:10px; display:flex; gap:8px; justify-content:center;}
+  #gesturePanel .gbtns button{
+    background:#1c2238; border:1px solid #2b3357; color:var(--txt);
+    padding:10px 16px; border-radius:12px; cursor:pointer; font-size:14px;
+  }
+  #gesturePanel .gbtns button.rec{background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f; border:none; font-weight:700;}
+  #gesturePanel .gnote{color:var(--dim); font-size:11px; margin-top:8px;}
+
+  /* Голос */
+  body.mode-voice .keys{display:none;}
+  body.mode-voice #voicePanel{display:block;}
+  #voicePanel{text-align:center;}
+  #vbtn{
+    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
+    border:none; font-weight:800; font-size:16px; padding:16px 26px; border-radius:16px; cursor:pointer;
+  }
+  #vbtn.listening{animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.5);} 50%{box-shadow:0 0 0 14px rgba(0,229,255,0);}}
+  #vtext{color:var(--dim); font-size:14px; margin-top:12px; min-height:20px;}
+
+  /* Слайдер */
+  body.mode-slider .keys{max-height:0; overflow:hidden; opacity:0; margin-top:0; transition:.3s;}
+  body.mode-slider .keys.up{max-height:420px; opacity:1; margin-top:14px;}
+  #sliderTab{
+    display:none; position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,var(--neon),var(--neon2)); color:#08101f;
+    border:none; font-weight:800; font-size:13px; padding:10px 26px 14px;
+    border-radius:14px 14px 0 0; cursor:pointer; z-index:6;
+  }
+  body.mode-slider #sliderTab{display:block;}
 </style>
 </head>
 <body>
   <h1>CALCSTREAM</h1>
   <div class="sub">вычисления как лента · клик по результату → в новое выражение</div>
+
+  <div class="modes" id="modes"></div>
 
   <div class="inputbar">
     <input id="inp" type="text" inputmode="none" readonly autocomplete="off" placeholder="2+2*10  или  (3+4)/2">
@@ -96,6 +185,38 @@
   </div>
 
   <div class="keys" id="keys"></div>
+
+  <!-- Панель: веер -->
+  <div class="panel" id="fanPanel">
+    <button class="openfan" id="openFan">🎡 Открыть веер</button>
+  </div>
+
+  <!-- Панель: жест -->
+  <div class="panel" id="gesturePanel">
+    <canvas id="gcanvas" width="300" height="300"></canvas>
+    <div class="gbtns">
+      <button class="rec" id="grec">Распознать</button>
+      <button id="gclr">Стереть</button>
+    </div>
+    <div class="gnote">Нарисуй цифру или знак пальцем. Распознавание базовое — сложные цифры может путать.</div>
+  </div>
+
+  <!-- Панель: голос -->
+  <div class="panel" id="voicePanel">
+    <button id="vbtn">🎤 Говорить</button>
+    <div id="vtext">Скажи: «два плюс два умножить на три»</div>
+  </div>
+
+  <!-- Слайдер-язычок -->
+  <button id="sliderTab">▲ Клавиатура</button>
+
+  <!-- Веер (оверлей) -->
+  <div class="fan" id="fan">
+    <div class="fcenter">
+      <div class="fexpr" id="fexpr"></div>
+      <button id="fanClose">Закрыть</button>
+    </div>
+  </div>
 
   <div class="toolbar">
     <span id="count">карточек: 0</span>
@@ -125,6 +246,7 @@ function handleKey(k){
   if(k==='C'){ inp.value=''; inp.focus(); return; }
   if(k==='='){ submit(); return; }
   inp.value += k;
+  if(document.body.classList.contains('mode-collapse')) stream.classList.add('collapsed');
   inp.focus();
 }
 
@@ -134,7 +256,6 @@ function calc(expr){
               .replace(/%/g,'/100')
               .replace(/[^0-9+\-*/(). ]/g,'');
   if(!e.trim()) throw new Error('пусто');
-  // проверка на допустимые символы
   if(/[^0-9+\-*/(). ]/.test(e)) throw new Error('недопустимый символ');
   const val = Function('"use strict";return ('+e+')')();
   if(typeof val !== 'number' || !isFinite(val)) throw new Error('не число');
@@ -152,6 +273,7 @@ function addCard(expr, result, isErr){
   if(!isErr){
     c.querySelector('.res').onclick = ()=>{
       inp.value += result;
+      if(document.body.classList.contains('mode-collapse')) stream.classList.add('collapsed');
       inp.focus();
     };
   }
@@ -177,6 +299,7 @@ function submit(){
     addCard(expr, 'не могу посчитать', true);
   }
   inp.value='';
+  stream.classList.remove('collapsed');
   inp.focus();
 }
 
@@ -211,6 +334,194 @@ kbBtn.onclick = ()=>{
   }
 };
 
+// ══════════════════════════════════════════
+//   РЕЖИМЫ ВВОДА
+// ══════════════════════════════════════════
+const MODES = [
+  {id:'pad',      name:'⌨ Обычная'},
+  {id:'collapse', name:'📉 Свёртка'},
+  {id:'fan',      name:'🎡 Веер'},
+  {id:'gesture',  name:'✍ Жест'},
+  {id:'voice',    name:'🎤 Голос'},
+  {id:'slider',   name:'↕ Слайдер'},
+];
+const modesBox = document.getElementById('modes');
+MODES.forEach(m=>{
+  const b = document.createElement('button');
+  b.textContent = m.name;
+  b.dataset.mode = m.id;
+  b.onclick = ()=>setMode(m.id);
+  modesBox.appendChild(b);
+});
+
+function setMode(id){
+  document.body.classList.remove('mode-pad','mode-collapse','mode-fan','mode-gesture','mode-voice','mode-slider');
+  document.body.classList.add('mode-'+id);
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active', b.dataset.mode===id));
+  try{ localStorage.setItem('calcstream_mode', id); }catch(e){}
+  // сброс состояний
+  stream.classList.remove('collapsed');
+  document.getElementById('fan').classList.remove('open');
+  document.getElementById('keys').classList.remove('up');
+  stopVoice();
+  if(id==='slider') document.getElementById('sliderTab').textContent = '▲ Клавиатура';
+}
+
+// ── Режим «Веер» ──
+const fan = document.getElementById('fan');
+const fexpr = document.getElementById('fexpr');
+const FANKEYS = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','=','C','(',')','%'];
+let fanBuilt = false;
+function buildFan(){
+  if(fanBuilt) return;
+  const n = FANKEYS.length, R = Math.min(window.innerWidth,window.innerHeight)*0.36;
+  FANKEYS.forEach((k,i)=>{
+    const b = document.createElement('button');
+    b.className = 'fkey' + (['/','*','-','+','%'].includes(k)?' op':'') + (k==='='?' eq':'');
+    b.textContent = k;
+    const ang = (i/n)*Math.PI*2 - Math.PI/2;
+    b.style.transform = `translate(${Math.cos(ang)*R}px, ${Math.sin(ang)*R}px)`;
+    b.onclick = ()=>{
+      if(k==='C'){ inp.value=''; }
+      else if(k==='='){ submit(); fan.classList.remove('open'); return; }
+      else { inp.value += k; }
+      fexpr.textContent = inp.value || '…';
+    };
+    fan.appendChild(b);
+  });
+  fanBuilt = true;
+}
+document.getElementById('openFan').onclick = ()=>{
+  buildFan();
+  fexpr.textContent = inp.value || '…';
+  fan.classList.add('open');
+};
+document.getElementById('fanClose').onclick = ()=>fan.classList.remove('open');
+
+// ── Режим «Жест» ──
+const gcanvas = document.getElementById('gcanvas');
+const gctx = gcanvas.getContext('2d');
+let drawing=false, gpoints=[];
+function gReset(){ gctx.clearRect(0,0,gcanvas.width,gcanvas.height); gpoints=[]; }
+function gPos(e){
+  const r = gcanvas.getBoundingClientRect();
+  const cx = (e.touches?e.touches[0].clientX:e.clientX) - r.left;
+  const cy = (e.touches?e.touches[0].clientY:e.clientY) - r.top;
+  return {x:cx*(gcanvas.width/r.width), y:cy*(gcanvas.height/r.height)};
+}
+function gStart(e){ e.preventDefault(); drawing=true; gReset(); const p=gPos(e); gpoints.push(p); gctx.beginPath(); gctx.moveTo(p.x,p.y); }
+function gMove(e){ if(!drawing) return; e.preventDefault(); const p=gPos(e); gpoints.push(p); gctx.lineWidth=6; gctx.strokeStyle='#00e5ff'; gctx.lineCap='round'; gctx.lineTo(p.x,p.y); gctx.stroke(); }
+function gEnd(e){ drawing=false; }
+gcanvas.addEventListener('mousedown',gStart); gcanvas.addEventListener('mousemove',gMove); window.addEventListener('mouseup',gEnd);
+gcanvas.addEventListener('touchstart',gStart,{passive:false}); gcanvas.addEventListener('touchmove',gMove,{passive:false}); gcanvas.addEventListener('touchend',gEnd);
+document.getElementById('gclr').onclick = gReset;
+
+// Базовое распознавание: сетка 3x3 + признаки
+function recognizeGesture(pts){
+  if(pts.length < 5) return null;
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  pts.forEach(p=>{minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);});
+  const w=maxx-minx, h=maxy-miny;
+  if(w<10 && h<10) return null;
+  // заполненность ячеек 3x3
+  const grid = Array.from({length:3},()=>[0,0,0]);
+  pts.forEach(p=>{
+    const gx = Math.min(2, Math.floor((p.x-minx)/(w||1)*3));
+    const gy = Math.min(2, Math.floor((p.y-miny)/(h||1)*3));
+    grid[gy][gx]++;
+  });
+  const on = (y,x)=> grid[y][x] > pts.length/40;
+  const key = grid.map(r=>r.map(c=>c>pts.length/40?1:0).join('')).join('');
+  const T = {
+    '111101101101111':'0',
+    '010010010010010':'1',
+    '111001111100111':'2',
+    '111001111001111':'3',
+    '101101111001001':'4',
+    '111100111001111':'5',
+    '111100111101111':'6',
+    '111001001001001':'7',
+    '111101111101111':'8',
+    '111101111001111':'9',
+  };
+  if(T[key]) return T[key];
+  // знаки: горизонтальная линия → минус, вертикальная → 1, крест → плюс
+  if(h < w*0.35) return '-';
+  if(w < h*0.35) return '1';
+  return null;
+}
+document.getElementById('grec').onclick = ()=>{
+  const r = recognizeGesture(gpoints);
+  if(r){ inp.value += r; }
+  else { inp.value += ''; }
+  if(document.body.classList.contains('mode-collapse')) stream.classList.add('collapsed');
+  gReset();
+};
+
+// ── Режим «Голос» ──
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, listening = false;
+const vbtn = document.getElementById('vbtn');
+const vtext = document.getElementById('vtext');
+const NUMWORDS = {ноль:'0',один:'1',одна:'1',два:'2',две:'2',три:'3',четыре:'4',пять:'5',шесть:'6',семь:'7',восемь:'8',девять:'9',десять:'10'};
+function parseVoice(s){
+  let t = ' '+s.toLowerCase()+' ';
+  t = t.replace(/умножить на|умножить|умнож/g,' * ')
+       .replace(/разделить на|разделить|делить|поделить/g,' / ')
+       .replace(/плюс|прибавить/g,' + ')
+       .replace(/минус|вычесть|отнять/g,' - ')
+       .replace(/открыть скобку|скобка открывается/g,' ( ')
+       .replace(/закрыть скобку|скобка закрывается/g,' ) ');
+  Object.keys(NUMWORDS).forEach(w=>{ t = t.replace(new RegExp('\\b'+w+'\\b','g'), NUMWORDS[w]); });
+  t = t.replace(/[^0-9+\-*/(). ]/g,' ').replace(/\s+/g,' ').trim();
+  return t;
+}
+function stopVoice(){ if(recog && listening){ try{recog.stop();}catch(e){} } listening=false; vbtn.classList.remove('listening'); }
+if(SR){
+  recog = new SR();
+  recog.lang = 'ru-RU';
+  recog.interimResults = true;
+  recog.onresult = (e)=>{
+    let txt='';
+    for(let i=e.resultIndex;i<e.results.length;i++) txt += e.results[i][0].transcript;
+    const parsed = parseVoice(txt);
+    vtext.textContent = parsed || txt;
+    inp.value = parsed;
+  };
+  recog.onend = ()=>{ listening=false; vbtn.classList.remove('listening'); vbtn.textContent='🎤 Говорить'; };
+  recog.onerror = ()=>{ vtext.textContent='Не расслышал, попробуй ещё'; };
+  vbtn.onclick = ()=>{
+    if(listening){ stopVoice(); vbtn.textContent='🎤 Говорить'; return; }
+    try{ recog.start(); listening=true; vbtn.classList.add('listening'); vbtn.textContent='⏹ Стоп'; vtext.textContent='Слушаю…'; }catch(e){}
+  };
+}else{
+  vbtn.onclick = ()=>{ vtext.textContent='Голосовой ввод не поддерживается этим браузером'; };
+}
+
+// ── Режим «Слайдер» ──
+const sliderTab = document.getElementById('sliderTab');
+sliderTab.onclick = ()=>{
+  const k = document.getElementById('keys');
+  k.classList.toggle('up');
+  sliderTab.textContent = k.classList.contains('up') ? '▼ Скрыть' : '▲ Клавиатура';
+};
+// свайп вверх по экрану открывает клавиатуру в режиме slider
+let sy=null;
+document.addEventListener('touchstart',e=>{ sy = e.touches[0].clientY; },{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!document.body.classList.contains('mode-slider') || sy===null) return;
+  const dy = sy - e.changedTouches[0].clientY;
+  const k = document.getElementById('keys');
+  if(dy > 60){ k.classList.add('up'); sliderTab.textContent='▼ Скрыть'; }
+  if(dy < -60){ k.classList.remove('up'); sliderTab.textContent='▲ Клавиатура'; }
+  sy=null;
+},{passive:true});
+
+// ── Старт ──
+let saved = 'pad';
+try{ saved = localStorage.getItem('calcstream_mode') || 'pad'; }catch(e){}
+if(!MODES.some(m=>m.id===saved)) saved='pad';
+setMode(saved);
 inp.focus();
 </script>
 </body>
