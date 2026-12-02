@@ -450,7 +450,7 @@ function gPos(e){
   return {x:cx*(gcanvas.width/r.width), y:cy*(gcanvas.height/r.height)};
 }
 function gStart(e){ e.preventDefault(); drawing=true; gReset(); const p=gPos(e); gpoints.push(p); gctx.beginPath(); gctx.moveTo(p.x,p.y); }
-function gMove(e){ if(!drawing) return; e.preventDefault(); const p=gPos(e); gpoints.push(p); gctx.lineWidth=6; gctx.strokeStyle='#00e5ff'; gctx.lineCap='round'; gctx.lineTo(p.x,p.y); gctx.stroke(); }
+function gMove(e){ if(!drawing) return; e.preventDefault(); const p=gPos(e); gpoints.push(p); gctx.lineWidth=6; gctx.strokeStyle='#4dd0e1'; gctx.lineCap='round'; gctx.lineTo(p.x,p.y); gctx.stroke(); }
 function gEnd(e){ drawing=false; }
 gcanvas.addEventListener('mousedown',gStart); gcanvas.addEventListener('mousemove',gMove); window.addEventListener('mouseup',gEnd);
 gcanvas.addEventListener('touchstart',gStart,{passive:false}); gcanvas.addEventListener('touchmove',gMove,{passive:false}); gcanvas.addEventListener('touchend',gEnd);
